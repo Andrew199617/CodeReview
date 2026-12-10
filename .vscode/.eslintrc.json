@@ -5,9 +5,13 @@
   //
   "parser": "babel-eslint",
   "plugins": [
-    "react"
+    "html",
+    "promise",
+    "react",
+    "jsdoc"
   ],
   "rules": {
+    "promise/prefer-await-to-then": ["error", { "strict": true }],
     //
     // Possible Errors in https://eslint.org/docs/rules/
     //
@@ -121,8 +125,10 @@
     // Its cleaner.
     "no-else-return": "error",
 
-    // Always have curly brace for if statements.
-    "curly": ["error", "all"],
+    // If chains may be compact; loops retain their brace requirement.
+    "curly": "off",
+    "curly-except-if": ["error", "all"],
+    "consistent-if-chain": "error",
 
     // Causes accidental code running.
     "no-fallthrough": "warn",
@@ -142,7 +148,7 @@
     "no-loop-func": "error",
 
     // There might be some others but really const variables are better.
-    "no-magic-numbers": ["warn", { "ignore": [2, 1, -1, 0, 10, 100] }],
+    "no-magic-numbers": ["warn", { "ignore": [2, 1, -1, 0, 10, 100, 1024, 255] }],
 
     // Variables should only initialized once in the same scope.
     "no-redeclare": "error",
@@ -263,14 +269,17 @@
     "no-whitespace-before-property": "error",
     "wrap-regex": "error",
 
-    "max-len": ["error", {
-      "code": 120,
-      "comments": 180,
-      "tabWidth": 2,
-      "ignoreStrings": true,
-      "ignoreTemplateLiterals": true,
-      "ignorePattern": "<.*>"
-    }],
+    "max-len": [
+      "error",
+      {
+        "code": 180,
+        "comments": 180,
+        "tabWidth": 2,
+        "ignoreStrings": true,
+        "ignoreTemplateLiterals": true,
+        "ignorePattern": "<.*>"
+      }
+    ],
 
     // I like using negated conditions.
     // "no-negated-condition": "error",
@@ -281,6 +290,7 @@
         { "blankLine": "always", "prev": "block-like", "next": "*" },
         { "blankLine": "any", "prev": "block-like", "next": "break" },
         { "blankLine": "always", "prev": "class", "next": "*" },
+        { "blankLine": "always", "prev": "block-like", "next": "return" },
         // proptypes - defaultprops.
         { "blankLine": "always", "prev": "multiline-expression", "next": "multiline-expression" },
         { "blankLine": "always", "prev": "*", "next": "export" },
@@ -299,9 +309,14 @@
 
     // This is more readable, singleValue is more readable without spaces.
     "array-bracket-spacing": ["error", "always", { "singleValue": false }],
-
-    // I came from c# so i like this style.
-    "brace-style": ["error", "stroustrup"],
+    // Allman braces, preserving compact single-line blocks like the shared C# style.
+    "brace-style": [
+      "error",
+      "allman",
+      {
+        "allowSingleLine": true
+      }
+    ],
 
     // No trailing commas because it makes an undefined.
     // That was my reasoning i'm open to objections.
@@ -340,18 +355,43 @@
 
     // 30 is more than enough, think harder.
     // Add exceptions as we go.
-    "id-length": ["error", {"max": 45, "min": 3, "exceptions": ["x","y","z","w","uv", "i", "fs", "to", "OK", "k", "_"] }],
+    "id-length": [
+      "error",
+      {
+        "max": 45,
+        "min": 3,
+        "exceptions": [
+          "x",
+          "y",
+          "z",
+          "w",
+          "uv",
+          "i",
+          "fs",
+          "os",
+          "id",
+          "cl",
+          "to",
+          "OK",
+          "k",
+          "_"
+        ]
+      }
+    ],
 
     // come back to this.
     // "id-match": ["error", "^(_|[a-z])+([A-Z][a-z]+)*$", { "properties": true, "ignoreDestructuring": true }],
 
     // put it on the same line if there are no brackets. () => meme;
     "implicit-arrow-linebreak": "error",
-
-    // Legacy so it stays.
-    "indent": ["error", 2, {
+    // Four-space indentation matches the shared C# configuration.
+    "indent": [
+      "error",
+      4,
+      {
       "SwitchCase": 1
-    }],
+    }
+    ],
 
     "key-spacing": ["error", { "beforeColon": false, "afterColon": true, "mode": "strict" }],
 
@@ -366,6 +406,7 @@
         "case": { "after": true },
         "return": { "after": true },
         "from": { "after": true },
+        "of": { "after": true },
         "const": { "after": true },
         "let": { "after": true },
         "var": { "after": true },
@@ -409,24 +450,35 @@
     "max-params": ["warn", { "max": 4 }],
 
     // Each variable should be initialized on its own line.
-    "max-statements-per-line": ["error", { "max": 1 }],
+    "max-statements-per-line": "off",
+    "max-statements-per-line-autofix": ["error", { "max": 1 }],
+    "blank-line-after-multiline-callback": "error",
 
     // multiline-comment-style revisit we might want starred.
 
     // Be consistent.
     "multiline-ternary": ["error", "always-multiline"],
+    "single-line-logical-expression": [
+      "error",
+      {
+        "maxLength": 180,
+        "maxTernaryLength": 120
+      }
+    ],
 
     // Have parens for classes creation.
     "new-parens": "error",
-
-    // Comments should be on their own line.
-    "line-comment-position": "error",
+    // Prefer comments above code; allow trailing comments on object properties.
+    // The custom rule replaces the built-in rule to support this exception.
+    "line-comment-position": "off",
+    "prefer-comment-above-except-object-properties": "error",
 
     // I love this rule.
     "lines-between-class-members": "error",
 
     // Makes code more readable.
-    "newline-per-chained-call": ["error", { "ignoreChainWithDepth": 2 }],
+    "newline-per-chained-call": "off",
+    "consistent-chained-call-newline": "error",
 
     // Only use Array constructor to create empty array of certain length.
     "no-array-constructor": "error",
@@ -436,8 +488,7 @@
 
     // Use else-if.
     "no-lonely-if": "error",
-
-    // Only tabs.
+    // Do not mix spaces and tabs.
     "no-mixed-spaces-and-tabs": "error",
 
     // This looks nasty and can be unpredictable.
@@ -790,7 +841,7 @@
     }],
 
     // We always use .js
-    "react/jsx-filename-extension": [1, { "extensions": [".js"] }],
+    "react/jsx-filename-extension": [1, { "extensions": [".js", ".jsx"] }],
 
     // Prevents no-unused for JSX.
     "react/jsx-uses-vars": "error",
@@ -806,8 +857,15 @@
     "react/jsx-max-depth": [ "error", { "max": 5 } ],
 
     // Keep indent style for jsx as well.
-    "react/jsx-indent": [ "error", 2, { "indentLogicalExpressions": true } ],
-    "react/jsx-indent-props": [ "error", 2 ],
+    "react/jsx-indent": [
+      "error",
+      4,
+      { "indentLogicalExpressions": true }
+    ],
+    "react/jsx-indent-props": [
+      "error",
+      4
+    ],
 
     // Might be usefull to also specify  "eventHandlerPrefix": <eventHandlerPrefix>,
     // "react/jsx-handler-names": ["error", {
@@ -849,7 +907,27 @@
       "condition": "parens-new-line",
       "logical": "parens-new-line",
       "prop": "parens-new-line"
-    }]
+    }],
+    "block-spacing": [
+      "error",
+      "always"
+    ],
+    "jsdoc/multiline-blocks": [
+      "error",
+      {
+        "noMultilineBlocks": true,
+        "multilineTags": []
+      }
+    ],
+    "jsdoc/check-alignment": "error",
+    "jsdoc/require-asterisk-prefix": "error",
+    "jsdoc/tag-lines": [
+      "error",
+      "never"
+    ],
+    "jsdoc-indent": "error",
+    "require-module-const-comment": "error",
+    "no-inline-type-import": "error"
 
     // Ones we should think about.
     // "react/prefer-es6-class": "0",
@@ -922,6 +1000,26 @@
     ]
   },
   "overrides": [
+    {
+      "files": [
+        "src/index.js",
+        "src/Features/feature-cli.js"
+      ],
+      "rules": {
+        "top-level-statements-last": "error"
+      }
+    },
+    {
+      "files": ["src/Features/form/**/*.jsx", "src/Features/form/**/*.js"],
+      "globals": { "acquireVsCodeApi": "readonly" }
+    },
+    {
+      "files": ["**/*.html"],
+      // Keep script columns intact so whitespace fixes map directly back to HTML.
+      "settings": { "html/indent": "0" },
+      "parserOptions": { "sourceType": "script" },
+      "globals": { "acquireVsCodeApi": "readonly" }
+    },
     {
       "files": [
         "*.test.js",

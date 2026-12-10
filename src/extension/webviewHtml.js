@@ -1,7 +1,8 @@
-export function getShelvedViewHtml(webview) {
-  const csp = webview.cspSource;
-  const nonce = String(Date.now());
-  return `<!DOCTYPE html>
+export function getShelvedViewHtml(webview)
+{
+    const csp = webview.cspSource;
+    const nonce = String(Date.now());
+    return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />

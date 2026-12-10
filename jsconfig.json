@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "#SRC/*": [
+        "./src/*"
+      ]
+    },
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "src/**/*.js",
+    "tests/**/*.js",
+    "src/**/*.jsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "artifacts"
+  ]
+}

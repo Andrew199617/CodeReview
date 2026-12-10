@@ -4,6 +4,7 @@
  * @param {string} value Raw string to escape.
  * @returns {string} Escaped string safe for new RegExp().
  */
-export function escapeRegex(value) {
-    return value.replace(/[.*+?^${}()|[\]\\/]/g, (rawChar) => `\\${rawChar}`);
+export function escapeRegex(value)
+{
+    return value.replace(/[.*+?^${}()|[\]\\/]/g, rawChar => `\\${rawChar}`);
 }

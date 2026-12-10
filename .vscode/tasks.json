@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build feature webview",
+      "type": "npm",
+      "script": "build:webview",
+      "problemMatcher": []
+    }
+  ]
+}

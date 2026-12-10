@@ -12,6 +12,7 @@ Pretend you are a senior developer making code that will be as maintainable as p
 
 ## Coding Style
 
+- Keep related initialization and registration calls together. Avoid scattering them between helper declarations.
 - When breaking out functions try not to create functions with more than 3 parameters. The method is doing too much or is being broken up too much.
 - Always add "this." before a property or a member or a method.
 - When creating the variable for a for loop prefer i over nIndex/nIdx etc.
@@ -112,27 +113,30 @@ getTreeItem(element)
 Don't use magic numbers:
 Bad 5 is not a variable.:
 ```
-if(numCars < 5) {
+if(numCars < 5)
+{
   return true;
 }
 ```
 Good adds maxNumCars somewhere locally or in class as member or property:
 ```
-if(numCars < maxNumCars) {
+if(numCars < maxNumCars)
+{
   return true;
 }
 ```
 Good creates local variable right above. Only do if the variable is not used multiple times.:
-```
+```js
 const maxParkingSpaces = 5;
-if(numCars < maxParkingSpaces) {
+if(numCars < maxParkingSpaces)
+{
   return true;
 }
 ```
 
 Always put new statements on a new line.
 Bad because else is on same line as }.:
-```
+```js
 if (apiKey) {
   return true;
 } else if (value) {
@@ -142,21 +146,24 @@ if (apiKey) {
 }
 ```
 Good because elses are on their own line.:
-```
-if (apiKey) {
+``` js
+if (apiKey)
+{
   return true;
 }
-else if (value) {
+else if (value)
+{
   return false;
 }
-else {
+else
+{
   return false;
 }
 ```
 
 Break out functions when you get a chance.
 Bad:
-```
+``` js
 async ensureOpenAIConfig() {
   let apiKey = this.getOpenAIKey();
   if (!apiKey) {

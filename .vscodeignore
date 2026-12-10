@@ -12,7 +12,9 @@ tests/
 coverage/
 .github/
 
-node_modules/
 reviews/
 typings
 *.vsix
+artifacts/
+
+src/Features/form/**

@@ -1,8 +1,12 @@
 {
   "name": "code-review-perforce",
-  "version": "0.1.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
+  "imports": {
+    "#SRC/*": "./src/*",
+    "#ESLINT/*": "./.vscode/eslint-rules/*"
+  },
   "publisher": "local",
   "repository": {
     "type": "git",
@@ -14,14 +18,6 @@
     "vscode": "^1.80.0"
   },
   "main": "./src/extension.js",
-  "activationEvents": [
-    "onView:perforce.shelvedFiles",
-    "onCommand:perforce.shelvedFiles.find",
-    "onCommand:perforce.shelvedFiles.diffSelected",
-    "onCommand:perforce.shelvedFiles.refreshChangelist",
-    "onCommand:perforce.shelvedFiles.retryLoadUser",
-    "onCommand:perforce.shelvedFiles.diffAll"
-  ],
   "contributes": {
     "configuration": {
       "title": "LGD Options",
@@ -38,19 +34,19 @@
         "lgd.options.perforceClient": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Perforce client/workspace (P4CLIENT) used for p4 commands.",
+          "markdownDescription": "Optional CodeReview override for `perforce.client` at the same settings scope. Leave unconfigured to use the standard Perforce setting.",
           "scope": "resource"
         },
         "lgd.options.perforceUser": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Perforce user (P4USER) used for p4 commands.",
+          "markdownDescription": "Optional CodeReview override for `perforce.user` at the same settings scope. Leave unconfigured to use the standard Perforce setting.",
           "scope": "resource"
         },
         "lgd.options.perforcePort": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Perforce server:port (P4PORT), e.g. perforce:1666.",
+          "markdownDescription": "Optional CodeReview override for `perforce.port` at the same settings scope. Leave unconfigured to use the standard Perforce setting.",
           "scope": "resource"
         },
         "lgd.options.openAI.apiKey": {
@@ -64,6 +60,105 @@
           "default": "",
           "markdownDescription": "OpenAI model to use for AI features (e.g., gpt-5.0-mini-2025).",
           "scope": "application"
+        },
+        "lgd.options.features.mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "classic",
+            "stream",
+            "tasks"
+          ],
+          "default": "auto",
+          "description": "auto detects the current client. stream creates sparse development; tasks creates a task stream.",
+          "scope": "resource"
+        },
+        "lgd.options.features.source": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Open workspace folder names or absolute paths to branch. Empty selects all open folders. Add required dependency folders explicitly.",
+          "scope": "resource"
+        },
+        "lgd.options.features.sourceMain": {
+          "type": "string",
+          "default": "",
+          "description": "Canonical depot branch or stream to integrate the completed feature into. Inferred for a single classic folder or a stream client.",
+          "scope": "resource"
+        },
+        "lgd.options.features.destination": {
+          "type": "string",
+          "default": "",
+          "description": "Classic feature depot directory or stream path template, e.g. //Streams/feature-${feature}. Must use an existing depot and its stream depth.",
+          "scope": "resource"
+        },
+        "lgd.options.features.localDirectory": {
+          "type": "string",
+          "default": "",
+          "description": "Directory for isolated feature folders. Relative paths and ${workspaceFolder} resolve against the selected source workspace folder. Defaults to p4-features in your home directory.",
+          "scope": "resource"
+        },
+        "lgd.options.features.profile": {
+          "type": "string",
+          "default": "",
+          "description": "Optional VS Code profile for the feature window. Empty preserves the current profile.",
+          "scope": "resource"
+        },
+        "lgd.options.features.charset": {
+          "type": "string",
+          "default": "",
+          "description": "Optional P4CHARSET override. Otherwise use the source Perforce configuration.",
+          "scope": "resource"
+        },
+        "lgd.options.features.seedLocal": {
+          "type": "boolean",
+          "default": false,
+          "description": "Copy verified local files before syncing the remainder.",
+          "scope": "resource"
+        },
+        "lgd.options.features.seedDirectory": {
+          "type": "string",
+          "default": "",
+          "description": "Optional source client root to seed from. Empty uses the selected source folders.",
+          "scope": "resource"
+        },
+        "lgd.options.features.excludeUnsubmitted": {
+          "type": "boolean",
+          "default": true,
+          "description": "Exclude pending and offline source changes. Disable to copy them as pending feature changes.",
+          "scope": "resource"
+        },
+        "lgd.options.features.setupTasks": {
+          "type": "array",
+          "default": [],
+          "description": "Explicit setup commands to run sequentially in new feature folders.",
+          "scope": "resource",
+          "items": {
+            "type": "object",
+            "required": [
+              "folder",
+              "command"
+            ],
+            "properties": {
+              "folder": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "lgd.options.features.codexPrompt": {
+          "type": "string",
+          "default": "",
+          "description": "Optional initial Codex prompt to start in the new feature window after setup succeeds. Saved only when Save defaults is selected.",
+          "scope": "resource"
         }
       }
     },
@@ -82,13 +177,19 @@
           "id": "perforce.shelvedFiles",
           "name": "Shelved Files",
           "icon": "./media/perforce.svg"
+        },
+        {
+          "id": "perforce.features",
+          "name": "Features",
+          "icon": "./media/perforce.svg"
         }
       ]
     },
     "commands": [
       {
         "command": "perforce.shelvedFiles.find",
-        "title": "Find Shelved by CL"
+        "title": "Find Shelved by CL",
+        "icon": "$(search)"
       },
       {
         "command": "perforce.shelvedFiles.diffSelected",
@@ -108,6 +209,60 @@
         "command": "perforce.shelvedFiles.diffAll",
         "title": "Diff All Files in Changelist",
         "icon": "$(diff)"
+      },
+      {
+        "command": "perforce.features.new",
+        "title": "New Feature Workspace…",
+        "category": "Perforce",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "perforce.features.open",
+        "title": "Open Feature Workspace…",
+        "category": "Perforce",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "perforce.features.inspect",
+        "title": "Inspect Feature Workspace…",
+        "category": "Perforce",
+        "icon": "$(inspect)"
+      },
+      {
+        "command": "perforce.features.resume",
+        "title": "Resume Feature Workspace…",
+        "category": "Perforce",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "perforce.features.delete",
+        "title": "Delete Feature Workspace…",
+        "category": "Perforce",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "perforce.features.setup",
+        "title": "Run Feature Setup Tasks…",
+        "category": "Perforce",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "perforce.features.codex",
+        "title": "Start Feature Codex Prompt",
+        "category": "Perforce",
+        "icon": "$(play)"
+      },
+      {
+        "command": "perforce.features.refresh",
+        "title": "Refresh Features",
+        "category": "Perforce",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "perforce.features.prompt",
+        "title": "Prompt with Codex…",
+        "category": "Perforce",
+        "icon": "$(comment-discussion)"
       }
     ],
     "menus": {
@@ -116,6 +271,16 @@
           "command": "perforce.shelvedFiles.find",
           "when": "view == perforce.shelvedFiles",
           "group": "navigation@1"
+        },
+        {
+          "command": "perforce.features.new",
+          "when": "view == perforce.features",
+          "group": "navigation@1"
+        },
+        {
+          "command": "perforce.features.refresh",
+          "when": "view == perforce.features",
+          "group": "navigation@2"
         }
       ],
       "view/item/context": [
@@ -138,24 +303,120 @@
           "command": "perforce.shelvedFiles.retryLoadUser",
           "when": "view == perforce.shelvedFiles && viewItem == retryUserLoad",
           "group": "inline@3"
+        },
+        {
+          "command": "perforce.features.open",
+          "when": "view == perforce.features && viewItem == featureReady",
+          "group": "inline@1"
+        },
+        {
+          "command": "perforce.features.prompt",
+          "when": "view == perforce.features && viewItem == featureReady",
+          "group": "inline@2"
+        },
+        {
+          "command": "perforce.features.resume",
+          "when": "view == perforce.features && viewItem == featureFailed",
+          "group": "inline@1"
+        },
+        {
+          "command": "perforce.features.delete",
+          "when": "view == perforce.features && viewItem != featureWorking",
+          "group": "inline@3"
+        },
+        {
+          "command": "perforce.features.open",
+          "when": "view == perforce.features && viewItem == featureReady",
+          "group": "feature@1"
+        },
+        {
+          "command": "perforce.features.prompt",
+          "when": "view == perforce.features && viewItem == featureReady",
+          "group": "feature@2"
+        },
+        {
+          "command": "perforce.features.inspect",
+          "when": "view == perforce.features",
+          "group": "feature@3"
+        },
+        {
+          "command": "perforce.features.resume",
+          "when": "view == perforce.features && viewItem == featureFailed",
+          "group": "feature@4"
+        },
+        {
+          "command": "perforce.features.setup",
+          "when": "view == perforce.features && viewItem != featureWorking",
+          "group": "feature@5"
+        },
+        {
+          "command": "perforce.features.codex",
+          "when": "view == perforce.features && viewItem == featureReady",
+          "group": "feature@6"
+        },
+        {
+          "command": "perforce.features.delete",
+          "when": "view == perforce.features && viewItem != featureWorking",
+          "group": "cleanup@1"
         }
       ]
-    }
+    },
+    "viewsWelcome": [
+      {
+        "view": "perforce.features",
+        "contents": "Create an isolated workspace to start a feature.\n[New Feature Workspace](command:perforce.features.new)"
+      }
+    ]
   },
   "bin": {
-    "code-review-perforce": "./src/index.js"
+    "code-review-perforce": "./src/index.js",
+    "code-review-feature": "./src/Features/feature-cli.js"
   },
   "scripts": {
     "start": "node ./src/index.js",
     "review": "node ./src/index.js",
     "deploy": "vsce publish --no-yarn",
-    "package": "vsce package --no-yarn"
+    "package": "vsce package --no-yarn",
+    "update:local": "vsce package --no-yarn --out code-review-perforce.vsix && code --install-extension code-review-perforce.vsix --force --profile C++",
+    "test": "node --import ./tests/vscode-mock.js --test tests/*.test.js",
+    "test:eslint": "node --test tests/eslint/*.test.js",
+    "feature": "node ./src/Features/feature-cli.js",
+    "build:webview": "esbuild src/Features/form/index.jsx --bundle --jsx=automatic --minify --outfile=dist/feature-form.js --target=chrome114 --legal-comments=eof",
+    "watch:webview": "esbuild src/Features/form/index.jsx --bundle --jsx=automatic --minify --outfile=dist/feature-form.js --target=chrome114 --legal-comments=eof --watch",
+    "vscode:prepublish": "npm run build:webview",
+    "pretest": "npm run build:webview",
+    "test:form": "npm run build:webview && node --import ./tests/vscode-mock.js --test tests/feature-form.test.js tests/feature-form-react.test.js"
   },
   "dependencies": {
     "commander": "^12.1.0",
     "execa": "^9.3.0",
+    "jsonc-parser": "^3.3.1",
     "openai": "^4.58.2",
+    "sharp": "0.35.5"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Feature workspace creation requires Workspace Trust."
+    },
+    "virtualWorkspaces": false
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "eslint": "^8.57.1",
+    "eslint-plugin-html": "^8.2.0",
+    "eslint-plugin-jest": "^27.9.0",
+    "eslint-plugin-jsdoc": "^50.8.0",
+    "eslint-plugin-promise": "^7.3.0",
+    "eslint-plugin-react": "^7.37.5",
+    "jsdom": "^30.1.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
     "vsce": "^2.15.0",
     "vscode": "^1.1.37"
-  }
+  },
+  "activationEvents": [
+    "onView:perforce.shelvedFiles",
+    "onStartupFinished"
+  ]
 }

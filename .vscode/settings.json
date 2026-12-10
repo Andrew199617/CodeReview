@@ -2,6 +2,9 @@
   "workbench.iconTheme": "material-icon-theme",
   "cSpell.minWordLength": 4,
   "cSpell.allowCompoundWords": true,
+  "cSpell.ignoreRegExpList": [
+    "/\\bSWARM=[^;\\s'\"`]+/g"
+  ],
   "github.copilot.enable": {
     "*": true,
     "**/.vscode/**": false,
@@ -12,5 +15,67 @@
   "search.exclude": {
     "typings/**": true,
     "typings.worktrees/**": true
+  },
+  "eslint.enable": true,
+  "eslint.format.enable": true,
+  "eslint.useFlatConfig": false,
+  "eslint.validate": [
+    "javascript",
+    "html",
+    "javascriptreact"
+  ],
+  "eslint.workingDirectories": [
+    {
+      "directory": "."
+    }
+  ],
+  "eslint.options": {
+    "overrideConfigFile": ".vscode/.eslintrc.json",
+    "useEslintrc": false,
+    "overrideConfig": {
+      "parser": "espree",
+      "parserOptions": {
+        "ecmaVersion": "latest"
+      }
+    },
+    "rulePaths": [
+      ".vscode/eslint-rules"
+    ]
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "editor.formatOnSave": true,
+    "editor.formatOnSaveMode": "file"
+  },
+  "cSpell.words": [
+    "noallwrite",
+    "noclobber",
+    "nocompress",
+    "nomodtime",
+    "sparsedev",
+    "toparent",
+    "unconfigured",
+    "unintegrated",
+    "Unsubmitted",
+    "ztag"
+  ],
+  "[html]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true,
+    "editor.formatOnSaveMode": "file"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "editor.formatOnSave": true,
+    "editor.formatOnSaveMode": "file",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    }
   }
 }
