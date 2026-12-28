@@ -187,6 +187,11 @@
     },
     "commands": [
       {
+        "command": "perforce.waitingReviews",
+        "title": "Swarm: Waiting Reviews",
+        "icon": "$(git-pull-request)"
+      },
+      {
         "command": "perforce.shelvedFiles.find",
         "title": "Find Shelved by CL",
         "icon": "$(search)"
@@ -267,6 +272,11 @@
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "perforce.waitingReviews",
+          "when": "view == perforce.shelvedFiles",
+          "group": "navigation@2"
+        },
         {
           "command": "perforce.shelvedFiles.find",
           "when": "view == perforce.shelvedFiles",
@@ -388,11 +398,16 @@
     "test:form": "npm run build:webview && node --import ./tests/vscode-mock.js --test tests/feature-form.test.js tests/feature-form-react.test.js"
   },
   "dependencies": {
+    "@shikijs/langs": "^4.8.2",
+    "@shikijs/themes": "^4.8.2",
     "commander": "^12.1.0",
+    "diff": "^8.0.4",
     "execa": "^9.3.0",
     "jsonc-parser": "^3.3.1",
     "openai": "^4.58.2",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
   },
   "capabilities": {
     "untrustedWorkspaces": {

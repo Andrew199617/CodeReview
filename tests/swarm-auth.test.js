@@ -190,7 +190,12 @@ test('missing saved tickets give login guidance without starting a login or HTTP
     const swarm = new SwarmService(service, message => messages.push(message));
     context.mock.method(service, 'run', (executable, args) =>
     {
-        assert.equal(args.includes('login'), false);
+        if(args.includes('login'))
+        {
+            assert.equal(args.at(-1), '-s');
+            return Promise.resolve('Ticket expired');
+        }
+
         if(args.includes('info'))
         {
             return Promise.resolve('... userName reviewer\n... serverAddress server:1666\n');

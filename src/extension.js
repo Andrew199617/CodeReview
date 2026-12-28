@@ -1,3 +1,4 @@
+import { showWaitingReviews } from '#SRC/Reviews/WaitingReviews.js';
 import { FeatureWorkspaceCommands } from '#SRC/Features/FeatureWorkspaceCommands.js';
 import * as vscode from 'vscode';
 import { diffAllFilesHandler, diffSelectedFileHandler } from '#SRC/DiffEditor/DiffHandler.js';
@@ -42,6 +43,7 @@ export function activate(context)
     const contentProvider = new PerforceContentProvider(perforceService);
     const cmdContentProvider = vscode.workspace.registerTextDocumentContentProvider('perforce-shelved', contentProvider);
 
+    const cmdWaiting = vscode.commands.registerCommand('perforce.waitingReviews', () => showWaitingReviews(perforceService));
     const cmdFetch = vscode.commands.registerCommand('perforce.shelvedFiles.find', () => shelvedFilesTreeController.promptAndFetch());
     const cmdDiffSelected = vscode.commands.registerCommand('perforce.shelvedFiles.diffSelected', item => diffSelectedFileHandler(item, shelvedFilesTreeView, perforceService));
     const cmdDiffAll = vscode.commands.registerCommand('perforce.shelvedFiles.diffAll', item => diffAllFilesHandler(item, shelvedFilesTreeView, perforceService));
@@ -51,6 +53,7 @@ export function activate(context)
     context.subscriptions.push(
         treeView,
         cmdContentProvider,
+        cmdWaiting,
         cmdFetch,
         cmdDiffSelected,
         cmdDiffAll,

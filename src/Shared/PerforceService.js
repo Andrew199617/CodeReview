@@ -911,23 +911,28 @@ export class PerforceService
     }
 
     /**
+     * @description Prints one file from a reviewed shelf or its base revision.
+     * @param {string} spec Depot path with a revision or shelf selector.
+     * @returns {Promise<string>} Unmodified file text.
+     */
+    async reviewText(spec)
+    {
+        const maxBuffer = 4194304;
+        return await this.run('p4', this._buildArgs([ 'print', '-q', spec ]), {
+            cwd: this._cwd, stripFinalNewline: false, maxBuffer: maxBuffer, timeout: PERFORCE_COMMAND_TIMEOUT_MS
+        });
+    }
+
+    /**
      * @description Attempts to resolve the Swarm URL via `p4 property`.
      * @returns {Promise<string|undefined>}
      */
     async getSwarmUrlFromProperty()
     {
-        if(!await this._ensureAvailable())
-        {
-            return undefined;
-        }
-
         try
         {
-            // p4 property -l -n swarm.url -F %value%
-            const out = await this.run('p4', this._buildArgs([ 'property', '-l', '-n', 'swarm.url', '-F', '%value%' ]));
-            const url = String(out || '').trim();
-
-            return url.length > 0 ? url.replace(/\/$/, '') : undefined;
+            const [property] = await this.runPerforceCommand([ 'property', '-l', '-n', 'P4.Swarm.URL' ]);
+            return property?.value?.trim().replace(/\/$/, '');
         }
         catch
         {
@@ -972,6 +977,22 @@ export class PerforceService
             // Tickets are saved under the P4PORT the user logged in with, which may be an alias set through p4 set or P4CONFIG.
             const environmentPort = await this._readEnvironmentPort(options);
             loginTicket = this._findSavedLoginTicket(tickets, { user: user, port: environmentPort });
+        }
+
+        if(user && !loginTicket)
+        {
+            try
+            {
+                const status = await this.run('p4', this._buildArgs([ 'login', '-s' ]), options);
+                if(status.trim() === "'login' not necessary, no password set for this user.")
+                {
+                    return { user: user, loginTicket: '' };
+                }
+            }
+            catch
+            {
+                // An expired login requires the same guidance as a missing ticket.
+            }
         }
 
         if(!user || !loginTicket)
