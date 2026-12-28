@@ -284,6 +284,51 @@ export class SwarmService
     }
 
     /**
+     * @description Reads one page or a specific review for the current connection.
+     * @param {string} base Trusted Swarm server.
+     * @param {{id?: number, after?: number, project?: string}} query Review or queue filters.
+     * @returns {Promise<object>} Swarm v9 response.
+     */
+    async readReviews(base, query)
+    {
+        const version = this._syncConnection();
+        const url = new URL(`${base.replace(/\/$/, '')}/api/v9/reviews`);
+        if(query.id)
+        {
+            url.pathname += `/${Number(query.id)}`;
+        }
+        else
+        {
+            url.searchParams.set('state', 'needsReview');
+            url.searchParams.set('max', '500');
+            url.searchParams.set('fields', 'id,author,description,projects,state,updated');
+            if(query.after)
+            {
+                url.searchParams.set('after', String(query.after));
+            }
+
+            if(query.project)
+            {
+                url.searchParams.set('project', query.project);
+            }
+        }
+
+        const response = await this._fetchReviewResponse(url.href, version);
+        if(!response?.ok)
+        {
+            throw new Error('Unable to read Swarm reviews. Check the server and Perforce login.');
+        }
+
+        const result = await response.json();
+        if(version !== this._syncConnection())
+        {
+            throw new Error('Perforce connection changed. Refresh reviews.');
+        }
+
+        return result;
+    }
+
+    /**
      * @description Fetches the review status for a changelist from Swarm.
      * @param {string} swarmUrl The base URL for Swarm.
      * @param {number} changeNum The changelist number.

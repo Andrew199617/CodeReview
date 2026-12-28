@@ -1,0 +1,146 @@
+[
+  {
+    "name": "C++ methods and functions matching C#",
+    "scope": [
+      "source.cpp entity.name.function - entity.name.function.preprocessor",
+      "source.cpp support.function"
+    ],
+    "settings": {
+      "foreground": "#CF7070"
+    }
+  },
+  {
+    "name": "C++ include and namespace keywords matching C#",
+    "scope": [
+      "source.cpp keyword.control.directive.include",
+      "source.cpp keyword.control.directive.include_next",
+      "source.cpp keyword.other.namespace",
+      "source.cpp storage.type.namespace"
+    ],
+    "settings": {
+      "foreground": "#569CD6"
+    }
+  },
+  {
+    "name": "C++ header paths and namespaces matching C#",
+    "scope": [
+      "source.cpp string.quoted.other.lt-gt.include",
+      "source.cpp string.quoted.double.include",
+      "source.cpp entity.name.namespace"
+    ],
+    "settings": {
+      "foreground": "#4EC9B0"
+    }
+  },
+  {
+    "name": "C++ Doxygen markup matching C# documentation",
+    "scope": [
+      "source.cpp comment.line.double-slash.documentation punctuation.definition.comment",
+      "source.cpp comment.line.double-slash.documentation storage.type.class.doxygen"
+    ],
+    "settings": {
+      "foreground": "#D4D4D4"
+    }
+  },
+  {
+    "name": "C++ Doxygen parameter names matching C#",
+    "scope": "source.cpp comment.line.double-slash.documentation variable.parameter",
+    "settings": {
+      "foreground": "#9CDCFE"
+    }
+  },
+  {
+    "scope": [
+      "entity.name.function",
+      "support.function"
+    ],
+    "settings": {
+      "foreground": "#Cf7070"
+    }
+  },
+  {
+    "scope": [
+      "string",
+      "string.quoted",
+      "string.quoted.single",
+      "string.quoted.double",
+      "string.interpolated",
+      "constant.other.symbol"
+    ],
+    "settings": {
+      "foreground": "#C586C0"
+    }
+  },
+  {
+    "scope": [
+      "punctuation.definition.tag",
+      "punctuation.separator.type-parameter",
+      "punctuation.section.angle-brackets"
+    ],
+    "settings": {
+      "foreground": "#dCdCdC"
+    }
+  },
+  {
+    "scope": [
+      "keyword.operator"
+    ],
+    "settings": {
+      "foreground": "#c7c7c7"
+    }
+  },
+  {
+    "scope": [
+      "meta.preprocessor.string",
+      "entity.name.function.preprocessor"
+    ],
+    "settings": {
+      "foreground": "#e164d6",
+      "fontStyle": "bold underline"
+    }
+  },
+  {
+    "scope": "comment",
+    "settings": {
+      "foreground": "#7AB965"
+    }
+  },
+  {
+    "scope": [
+      "entity.name.variable",
+      "entity.name.type.struct"
+    ],
+    "settings": {
+      "foreground": "#2AC5FF"
+    }
+  },
+  {
+    "scope": [
+      "meta.preprocessor",
+      "comment.documentation.delimiter.cs",
+      "comment.documentation.name.cs",
+      "comment.documentation.attribute.name.cs",
+      "meta.var.expr.js",
+      "keyword.operator.logical.js"
+    ],
+    "settings": {
+      "foreground": "#DADADA"
+    }
+  },
+  {
+    "scope": [
+      "entity.name.type.namespace.cs"
+    ],
+    "settings": {
+      "foreground": "#7AA9A5"
+    }
+  },
+  {
+    "scope": [
+      "entity.name.function.preprocessor.cpp"
+    ],
+    "settings": {
+      "foreground": "#4f8fe8"
+    }
+  }
+]
